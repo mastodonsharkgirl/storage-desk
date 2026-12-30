@@ -1,0 +1,32 @@
+name: Windows checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Test storage accounting and native Windows events
+        run: python -m unittest discover -s tests -v
+      - name: Check dashboard JavaScript
+        run: node --check web/app.js
+      - name: Check the optional shortcut installer
+        shell: pwsh
+        run: |
+          $errors = $null
+          $tokens = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path 'install.ps1').Path, [ref]$tokens, [ref]$errors)
+          if ($errors.Count) { throw $errors[0] }

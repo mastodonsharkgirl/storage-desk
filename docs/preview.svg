@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 486" width="1000" height="486" role="img" aria-labelledby="title desc">
+  <title id="title">Storage Desk example with invented data</title>
+  <desc id="desc">Free space fell by 4.2 GB. An example render, tests and caches explain 4.1 GB.</desc>
+  <defs>
+    <linearGradient id="fill" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#83c1a2" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#83c1a2" stop-opacity=".02"/>
+    </linearGradient>
+    <style>
+      text{font-family:Segoe UI,Arial,sans-serif;fill:#16372e;font-size:16px}
+      .title{font-weight:700;font-size:23px;letter-spacing:-.6px}
+      .label{fill:#536b62;font-size:14px}
+      .num{font-weight:700;font-size:38px;letter-spacing:-1px}
+      .red{fill:#a13e22;font-weight:600}
+      .green{fill:#126b48;font-weight:600}
+      .bold{font-weight:600}
+      .rule{stroke:#dce5df}
+    </style>
+  </defs>
+  <rect width="1000" height="486" rx="20" fill="#f0f5f1"/>
+  <rect x="34" y="28" width="38" height="38" rx="12" fill="#144e40"/>
+  <path d="M40 42l13-6 13 6-13 6z" fill="#cdf6ae"/>
+  <path d="M40 48l13 6 13-6m-26 6 13 6 13-6" stroke="#cdf6ae" stroke-width="2" fill="none"/>
+  <text x="85" y="55" class="title">Storage Desk</text>
+  <text x="963" y="53" text-anchor="end" class="label">Illustrative data   /   09:00 – 10:00</text>
+  <rect x="32" y="90" rx="16" width="450" height="362" fill="white" stroke="#dce5df"/>
+  <rect x="502" y="90" rx="16" width="466" height="362" fill="white" stroke="#dce5df"/>
+  <text x="56" y="130" class="title">Drive C:</text>
+  <rect x="352" y="108" width="105" height="29" rx="14" fill="#ffefd7"/>
+  <text x="404" y="128" class="red" text-anchor="middle" style="font-size:14px">Low space</text>
+  <text x="56" y="186" class="num">37.80</text><text x="164" y="185">GB free</text>
+  <text x="457" y="185" text-anchor="end" class="red">4.2 GB less free</text>
+  <path d="M56 214H457 M56 258H457 M56 302H457" stroke="#dce5df" stroke-dasharray="4 4"/>
+  <path d="M56 214L113 219 165 217 181 223 208 222 229 279 257 287 300 281 350 292 420 291 457 297V311H56Z" fill="url(#fill)"/>
+  <path d="M56 214L113 219 165 217 181 223 208 222 229 279 257 287 300 281 350 292 420 291 457 297" stroke="#14654f" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+  <circle cx="229" cy="279" r="6" fill="#104e40" stroke="white" stroke-width="2"/>
+  <text x="56" y="336" class="label">09:00</text><text x="457" y="336" class="label" text-anchor="end">10:00</text>
+  <path d="M56 353H457" class="rule"/>
+  <text x="56" y="380" class="label">Net file growth</text><text x="56" y="414" class="title">+4.1 GB</text>
+  <text x="251" y="380" class="label">Difference from Windows</text><text x="251" y="414" class="title">+100 MB</text>
+  <text x="528" y="130" class="title">What changed</text>
+  <text x="528" y="165" class="label">File</text><text x="801" y="165" text-anchor="end" class="label">Net change</text><text x="938" y="165" text-anchor="end" class="label">Last seen</text>
+  <path class="rule" d="M528 178H938 M528 255H938 M528 332H938"/>
+  <text x="528" y="209" class="bold">render.mov</text><text x="528" y="232" class="label">C:\Studio\Exports</text>
+  <text x="801" y="219" class="red" text-anchor="end">+3.6 GB</text><text x="938" y="219" text-anchor="end">09:26:11</text>
+  <text x="528" y="286" class="bold">tests.zip</text><text x="528" y="309" class="label">C:\Projects\Demo</text>
+  <text x="801" y="296" class="red" text-anchor="end">+750 MB</text><text x="938" y="296" text-anchor="end">09:44:18</text>
+  <text x="528" y="363" class="bold">cache.bin</text><text x="528" y="386" class="label">C:\Studio\Cache</text>
+  <text x="801" y="373" class="green" text-anchor="end">−250 MB</text><text x="938" y="373" text-anchor="end">09:51:00</text>
+  <text x="528" y="425" class="label">One volume   /   Three changes   /   Local time</text>
+</svg>

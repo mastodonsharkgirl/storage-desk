@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Storage Desk · History & alerts</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a class="brand" href="/" aria-label="Storage Desk home"
+          ><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true">
+            <rect x="0" y="0" width="34" height="34" rx="10" fill="#164d42" />
+            <path d="m6 12 11-5 11 5-11 5z" fill="#d6f6bc" />
+            <path
+              d="m6 17 11 5 11-5M6 22l11 5 11-5"
+              fill="none"
+              stroke="#d6f6bc"
+              stroke-width="2.2"
+              stroke-linejoin="round"
+            /></svg
+          >Storage Desk</a
+        >
+        <nav>
+          <a id="overview" href="http://127.0.0.1:48731/" hidden>Overview</a
+          ><a href="#activity" aria-current="page">History</a
+          ><button id="bell" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M5 10a7 7 0 0 1 14 0c0 6 2 6 2 7H3c0-1 2-1 2-7m5 10a3 3 0 0 0 4 0M12 1v2"
+              /></svg
+            >Alerts
+          </button>
+        </nav>
+        <span id="live" role="status">Connecting</span>
+      </div>
+    </header>
+    <main>
+      <div class="flex title">
+        <div>
+          <h1>Storage history</h1>
+          <p class="muted" id="asof">Reading local history…</p>
+        </div>
+        <button id="refresh" class="primary">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 10a8.1 8.1 0 1 0-1 7M20 4v6h-6" /></svg
+          >Refresh
+        </button>
+      </div>
+      <div id="error" class="notice" role="alert" hidden></div>
+      <div class="flex controls">
+        <div class="seg" role="group" aria-label="Time range" id="ranges">
+          <button data-hours="1">1h</button><button data-hours="6">6h</button
+          ><button data-hours="24" aria-pressed="true">24h</button
+          ><button data-hours="168">7d</button
+          ><button data-hours="720">30d</button
+          ><button id="custom">Custom</button>
+        </div>
+        <div class="pair">
+          <select id="drive" aria-label="Filter by drive">
+            <option value="all">All drives</option>
+          </select>
+          <button id="export" disabled>Export page</button>
+        </div>
+      </div>
+      <form id="rangeform" class="box" hidden>
+        <label
+          >From<input type="datetime-local" id="from" step="1" required
+        /></label>
+        <label
+          >To<input type="datetime-local" id="to" step="1" required
+        /></label>
+        <button class="primary">Apply</button>
+        <button type="button" id="reset">Back to live</button>
+        <span id="rangeError" role="alert"></span>
+      </form>
+      <div class="notice" id="context" hidden></div>
+      <section aria-label="Free space by drive" id="cards"></section>
+      <section id="activity" class="box">
+        <div class="flex head">
+          <div>
+            <h2>What changed</h2>
+            <p id="coverage" class="muted"></p>
+          </div>
+          <div class="seg" id="modes" role="group" aria-label="Group activity">
+            <button data-mode="areas">Locations</button
+            ><button data-mode="folders" aria-pressed="true">Folders</button
+            ><button data-mode="files">Files</button
+            ><button data-mode="events">Timeline</button>
+          </div>
+        </div>
+        <div class="filter">
+          <input
+            type="search"
+            id="query"
+            aria-label="Search paths"
+            placeholder="Search a folder or file name"
+            maxlength="300"
+          />
+          <select id="order" aria-label="Sort activity">
+            <option value="growth">Most space added</option>
+            <option value="freed">Most space freed</option>
+            <option value="recent">Latest change</option>
+            <option value="writes">Largest increases</option>
+          </select>
+        </div>
+        <div class="muted" id="explain"></div>
+        <div id="table"><p class="blank">Listening for file changes…</p></div>
+        <div class="flex pages">
+          <div id="page"></div>
+          <div class="pair">
+            <button id="prev" disabled>Previous</button
+            ><button id="next" disabled>Next</button>
+          </div>
+        </div>
+      </section>
+      <details class="box notes" id="diagnostics">
+        <summary>Recording status &amp; limitations</summary>
+        <div id="status"></div>
+        <p>
+          Free space comes from Windows every 30 seconds. File sizes are grouped
+          in roughly 10-second intervals. Times are local observations. Windows
+          can report a write after it happens.
+        </p>
+        <p>
+          File growth measures length, including temporary files. Compression,
+          reserved blocks, renames, recycle-bin moves, locked paths, missed
+          events and writes during sleep can leave a difference. No process is
+          identified. A first observation with no earlier size adds zero until
+          another change arrives.
+        </p>
+        <p>
+          The monitor skips links and offline placeholders. Its initial size
+          index covers files of at least 1 MiB. Changes under 4 KiB per batch
+          may be omitted. Alerts and capacity stay up to 30 days. Busy drives
+          can reach the detail limit sooner. The Locations view retains hourly
+          summaries.
+        </p>
+      </details>
+      <footer>
+        Local history only <span>Decimal units · 1 GB = 1 billion bytes</span>
+      </footer>
+    </main>
+    <dialog id="alerts" aria-labelledby="alertHeading">
+      <div class="flex">
+        <h2 id="alertHeading">Alerts</h2>
+        <button id="close" aria-label="Close alerts">Close</button>
+      </div>
+      <p class="muted">
+        Windows alerts stay active when this page closes. Only drive letters and
+        amounts appear in notifications.
+      </p>
+      <form id="prefs">
+        <label
+          >Low space below
+          <span
+            ><input type="number" name="low" min="2" max="10000" required />
+            GB</span
+          ></label
+        >
+        <label
+          >Critical below
+          <span
+            ><input type="number" name="critical" min="1" max="9999" required />
+            GB</span
+          ></label
+        >
+        <label
+          >Drop within 15 minutes
+          <span
+            ><input type="number" name="drop" min="1" max="1000" required />
+            GB</span
+          ></label
+        >
+        <div class="flex">
+          <button class="primary">Save limits</button
+          ><button type="button" id="test">Send test alert</button>
+        </div>
+      </form>
+      <div class="flex snooze">
+        <label for="quiet">Pause notifications</label
+        ><select id="quiet">
+          <option value="0">Alerts on</option>
+          <option value="1">1 hour</option>
+          <option value="4">4 hours</option>
+          <option value="24">24 hours</option>
+        </select>
+      </div>
+      <p id="result" role="status"></p>
+      <h3>Recent alerts</h3>
+      <div id="log"></div>
+    </dialog>
+    <noscript>Enable JavaScript to read the local monitor.</noscript>
+  </body>
+</html>
