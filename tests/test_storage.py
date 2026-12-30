@@ -285,6 +285,39 @@ class LoopbackTests(unittest.TestCase):
         self.assertEqual(self.request("/api/history?mode=unknown"), 400)
         self.assertEqual(self.request("/api/history?skip=-2"), 400)
 
+    def test_inspection_routes_do_not_accept_arbitrary_paths(self):
+        for route in (
+            "inspect?kind=worktrees",
+            "inspect?kind=models",
+            "inspect?kind=cleanup",
+            "receipts?q=test",
+            "activity",
+            "digest?day=0",
+            "job",
+        ):
+            self.assertEqual(self.request("/api/" + route), 200)
+            self.assertEqual(
+                self.request(
+                    "/api/" + route,
+                    {**self.headers, "Origin": "https://example.invalid"},
+                ),
+                403,
+            )
+        headers = {
+            **self.headers,
+            "Content-Type": "application/json",
+            "Origin": monitor.ORIGIN,
+        }
+        self.assertEqual(self.request("/api/inspect?kind=../private"), 400)
+        self.assertEqual(self.request("/api/digest?day=-1"), 400)
+        self.assertEqual(
+            self.request("/api/scan", headers, b'{"kind":"../private"}'), 400
+        )
+        self.assertEqual(
+            self.request("/api/review", headers, b'{"id":"test","decision":"delete"}'),
+            400,
+        )
+
     def test_limits_need_same_origin(self):
         headers = {**self.headers, "Content-Type": "application/json"}
         self.assertEqual(self.request("/api/settings", headers, b'{"quiet":1}'), 403)

@@ -5,7 +5,7 @@
 
 A local Windows monitor for the question **“What just used up my disk space?”**
 
-Watch free space over time, jump to the largest drop, then trace the files that changed around it. A background monitor records data with the browser closed. It reads file metadata and leaves the files alone.
+Watch free space over time, jump to the largest drop, then trace the files that changed around it. Inspect development worktrees, model duplicates and cleanup candidates. A background monitor records data with the browser closed.
 
 ![Illustration with fictional sample data showing a free-space drop alongside three file changes](docs/preview.svg)
 
@@ -24,6 +24,25 @@ The first run listens for changes immediately and builds a file-size index in th
 In PowerShell run `.\install.ps1` from the extracted folder. The script creates **Storage Desk Monitor** shortcuts on the desktop and in your personal Windows Startup folder. Use the desktop shortcut to open it now. At later sign-ins it starts quietly with no browser window. Pass `-Drives CE` to select different volumes.
 
 Use `.\install.ps1 -Remove` from the same folder to remove those shortcuts. This leaves the current process and history intact. Sign out to end a background instance. If local policy blocks scripts, run the interactive Python command instead. Keep the installation folder in place while using the shortcuts.
+
+## Inspect projects, models and cleanup candidates
+
+Open [Inspect](http://127.0.0.1:48732/inspect) in the local dashboard. Choose **Rescan** on Worktrees and AI models, then **Recheck caches** under Cleanup. A manual scan can take minutes. Refresh reads the latest saved inventory. Windows capacity and activity continue recording in the background.
+
+| View | What you can do |
+| --- | --- |
+| Worktrees | Find Codex and linked Git checkouts, check branch state, see tracked build folders and expand a directory breakdown. Use Compare to group checkouts from the same repository. |
+| AI models | Find local weights in common model stores and project folders. Compare independent copies by SHA-256, inspect Ollama references and see recorded backup matches. |
+| Cleanup | Filter by drive and risk. The estimate excludes protected and uncertain items. The app cannot delete a project or cache. |
+| Backups | Search your own local CSV or SQLite receipts. A receipt records past verification. Always check the current destination before relying on it. |
+| Processes | See recent Windows write activity and sampled open-file matches. Windows I/O can include pipes and network transfers. |
+| Daily & forecast | Review each day's gains and losses, plus a trend estimate once three sufficiently complete days have accumulated. |
+
+Open a row to **Keep** or **Review later**. These private annotations are reversible. Marking a checkout Keep holds back cleanup suggestions beneath it. A filtered CSV may contain personal file names, so store it privately.
+
+Git for Windows is optional but required to assess checkouts. Scan only trusted repositories. Scans use local Git commands and inspect files without checking out branches or installing packages. Model comparisons read file contents for hashing. The program never executes or loads a model.
+
+Read [How inspection works](docs/inspection.md) for data sources, scope, receipt setup, privacy and limitations.
 
 ## Investigate a drop
 

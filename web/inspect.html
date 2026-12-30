@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Storage Desk · Inspect</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/inspect.css" />
+    <script src="/inspect.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a class="brand" href="/"
+          ><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true">
+            <rect width="34" height="34" rx="10" fill="#164d42" />
+            <path d="m6 12 11-5 11 5-11 5z" fill="#d6f6bc" />
+            <path
+              d="m6 17 11 5 11-5M6 22l11 5 11-5"
+              fill="none"
+              stroke="#d6f6bc"
+              stroke-width="2.2"
+              stroke-linejoin="round"
+            /></svg
+          >Storage Desk</a
+        >
+        <nav>
+          <a href="/">History</a
+          ><a href="/inspect" aria-current="page">Inspect</a>
+        </nav>
+        <span id="live">Local only</span>
+      </div>
+    </header>
+    <main>
+      <div class="tabs" role="navigation" aria-label="Inspection views">
+        <a href="#worktrees">Worktrees</a><a href="#models">AI models</a
+        ><a href="#cleanup">Cleanup</a><a href="#backups">Backups</a
+        ><a href="#activity">Processes</a><a href="#daily">Daily & forecast</a>
+      </div>
+      <div class="flex title">
+        <div>
+          <h1 id="pageTitle">Inspect storage</h1>
+          <p class="muted" id="asof">Reading saved scans…</p>
+        </div>
+        <div class="pair">
+          <button id="refresh">Refresh</button
+          ><button id="scan" class="primary" hidden>Rescan</button>
+        </div>
+      </div>
+      <div id="busy" role="status" hidden></div>
+      <div id="err" role="alert" class="notice" hidden></div>
+      <div id="summary"></div>
+      <section id="pane" class="box">
+        <div class="toolbar">
+          <input
+            id="query"
+            type="search"
+            aria-label="Search records"
+            placeholder="Search a name or path"
+            maxlength="480"
+          />
+          <select id="volume" aria-label="Drive"></select>
+          <select id="flag" aria-label="Filter"></select>
+          <select id="sort" aria-label="Sort">
+            <option value="size">Largest first</option>
+            <option value="old">Oldest first</option>
+            <option value="generated">Most generated files</option>
+          </select>
+          <button id="compare">Compare</button>
+        </div>
+        <div class="flex small">
+          <span id="count" role="status"></span
+          ><button id="export">Export filtered CSV</button>
+        </div>
+        <div id="results"></div>
+        <div id="pager" class="flex small">
+          <button id="prev">Previous</button><span id="range"></span
+          ><button id="next">Next</button>
+        </div>
+      </section>
+      <footer>
+        Private data on this laptop <span>No files are moved or deleted</span>
+      </footer>
+    </main>
+    <noscript>Enable JavaScript to view your local scans.</noscript>
+  </body>
+</html>

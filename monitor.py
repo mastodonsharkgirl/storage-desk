@@ -15,6 +15,9 @@ import time
 from urllib.parse import parse_qs, urlsplit
 import webbrowser
 
+import activity
+import digest
+import inspector
 import history
 import tracker
 import windows
@@ -24,6 +27,9 @@ PORT = 48732
 HOST = f"127.0.0.1:{PORT}"
 ORIGIN = "http://" + HOST
 ASSETS = {
+    "/inspect": ("inspect.html", "text/html"),
+    "/inspect.css": ("inspect.css", "text/css"),
+    "/inspect.js": ("inspect.js", "text/javascript"),
     "/": ("index.html", "text/html"),
     "/app.js": ("app.js", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
@@ -54,8 +60,12 @@ class Monitor:
         self.wake = threading.Event()
         self.since_trim = 0
         self.previous = {}
+        self.inspector = inspector.Inspector(folder, keys)
+        self.activity = activity.Activity(self.store, keys)
+        self.digest_day = None
 
     def run(self):
+        worker(self.activity.run)
         scan_at = 0
         while True:
             self.wake.clear()
@@ -72,6 +82,13 @@ class Monitor:
                 )
                 time.sleep(5)
                 continue
+            day = time.strftime("%Y-%m-%d")
+            if day != self.digest_day:
+                try:
+                    digest.save_previous(self.store, self.keys, int(time.time()))
+                    self.digest_day = day
+                except (OSError, sqlite3.Error):
+                    logging.exception("Writing daily report")
             self.wake.wait(timeout=min(10, max(0, scan_at - time.monotonic())))
 
     def tick(self, due):
@@ -104,6 +121,7 @@ class Monitor:
                     watch = self.watches.get(letter)
                     if watch:
                         batch = watch.drain()
+                        self.activity.consider(batch)
                         self.since_trim += len(batch)
                         history.log_changes(db, key, batch)
                         if watch.gaps != self.previous.get(letter, 0):
@@ -228,6 +246,23 @@ class Handler(BaseHTTPRequestHandler):
             ):
                 return self.respond({}, 403)
             app = self.server.app
+            if self.command == "GET":
+                query = parse_qs(url.query, max_num_fields=12)
+                if url.path == "/api/inspect":
+                    return self.respond(
+                        app.inspector.inspect(query.get("kind", ["worktrees"])[0])
+                    )
+                if url.path == "/api/job":
+                    return self.respond(dict(app.inspector.job))
+                if url.path == "/api/activity":
+                    return self.respond(app.activity.read())
+                if url.path == "/api/digest":
+                    offset = int(query.get("day", ["0"])[0])
+                    return self.respond(digest.read(app.store, app.keys, offset))
+                if url.path == "/api/receipts":
+                    return self.respond(
+                        app.inspector.receipts.lookup(query.get("q", [""])[0][:500])
+                    )
             if self.command == "GET" and url.path == "/api/history":
                 return self.respond(app.view(parse_qs(url.query, max_num_fields=12)))
             if self.command == "GET" and url.path == "/api/health":
@@ -251,6 +286,12 @@ class Handler(BaseHTTPRequestHandler):
                 body = json.loads(self.rfile.read(length))
                 if not isinstance(body, dict):
                     raise ValueError
+                if url.path == "/api/scan" and set(body) == {"kind"}:
+                    started = app.inspector.start(body["kind"])
+                    return self.respond(dict(started=started, **app.inspector.job))
+                if url.path == "/api/review" and set(body) == {"id", "decision"}:
+                    app.inspector.mark(body["id"], body["decision"])
+                    return self.respond({"ok": True})
                 if url.path == "/api/settings":
                     return self.respond(app.store.change_settings(body))
                 if url.path == "/api/test" and not body:
@@ -259,7 +300,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond({}, 404)
         except (ValueError, TypeError, OverflowError):
             self.respond({"error": "Invalid input or test requested too soon."}, 400)
-        except (BrokenPipeError, ConnectionResetError):
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
         except (OSError, sqlite3.Error):
             logging.exception("Local API")

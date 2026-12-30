@@ -21,7 +21,9 @@ jobs:
       - name: Test storage accounting and native Windows events
         run: python -m unittest discover -s tests -v
       - name: Check dashboard JavaScript
-        run: node --check web/app.js
+        run: |
+          node --check web/app.js
+          node --check web/inspect.js
       - name: Check the optional shortcut installer
         shell: pwsh
         run: |
