@@ -9,7 +9,10 @@ import time
 import windows
 
 MIB = 1024**2
-MAX_PENDING = 16000
+# Write a batch early under pressure. Keep headroom for the next Windows buffer
+# while the consumer is committing the previous one.
+FLUSH_AT = 4096
+MAX_PENDING = 65536
 MAX_SMALL = 90000
 MAX_LARGE = 350000
 
@@ -34,7 +37,8 @@ class Change:
 
 
 class Index:
-    def __init__(self, root, private):
+    def __init__(self, root, private, wake=None):
+        self.wake = wake
         self.root = root
         self.excluded = private.casefold().rstrip("\\") + "\\"
         self.lock = threading.Lock()
@@ -86,6 +90,8 @@ class Index:
                 self.lost()
                 return
             self.pending[path] = Change(now, now, path)
+            if len(self.pending) == FLUSH_AT and self.wake is not None:
+                self.wake.set()
         row = self.pending[path]
         row.unknown |= old is None
         row.apply(now, 0 if old is None else new - old, new)

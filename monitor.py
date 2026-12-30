@@ -51,23 +51,28 @@ class Monitor:
         self.lock = threading.Lock()
         self.next_test = 0
         self.next_trim = 0
+        self.wake = threading.Event()
+        self.since_trim = 0
         self.previous = {}
 
     def run(self):
         scan_at = 0
         while True:
+            self.wake.clear()
             due = time.monotonic() >= scan_at
             try:
                 self.tick(due)
                 self.error = ""
                 if due:
-                    scan_at = time.monotonic() + PERIOD - 1
+                    scan_at = time.monotonic() + PERIOD
             except Exception:
                 logging.exception("History update")
                 self.error = (
                     "Recording interrupted. Check available space and the local log."
                 )
-            time.sleep(10)
+                time.sleep(5)
+                continue
+            self.wake.wait(timeout=min(10, max(0, scan_at - time.monotonic())))
 
     def tick(self, due):
         with self.lock:
@@ -88,7 +93,7 @@ class Monitor:
                             continue
                         self.available[letter] = True
                         if letter not in self.watches:
-                            index = tracker.Index(root, str(self.folder))
+                            index = tracker.Index(root, str(self.folder), self.wake)
                             self.watches[letter] = index
                             worker(index.listen)
                             worker(index.baseline)
@@ -98,15 +103,18 @@ class Monitor:
                             pending.append(item)
                     watch = self.watches.get(letter)
                     if watch:
-                        history.log_changes(db, key, watch.drain())
+                        batch = watch.drain()
+                        self.since_trim += len(batch)
+                        history.log_changes(db, key, batch)
                         if watch.gaps != self.previous.get(letter, 0):
                             self.previous[letter] = watch.gaps
                             db.execute(
                                 "INSERT INTO issues VALUES(?,?,?)",
                                 (now, key, f"{letter}: Some file events were missed."),
                             )
-                if now >= self.next_trim:
+                if now >= self.next_trim or self.since_trim >= 20000:
                     history.trim(db, now)
+                    self.since_trim = 0
                     self.next_trim = now + 300
             self.last_write = now
             if pending:

@@ -169,6 +169,27 @@ class ChangeTests(unittest.TestCase):
         self.assertEqual((a.added, a.removed, b.removed), (123456, 13456, 110000))
         self.assertFalse(idx.pending)
 
+    def test_large_burst_wakes_writer_before_overflow(self):
+        wake = threading.Event()
+        index = tracker.Index("C:\\", r"C:\History", wake)
+        received = []
+        for i in range(0, 50000, 250):
+            index.events(
+                [
+                    (windows.CREATE, rf"C:\Demo\item-{n}.bin", n, 8192)
+                    for n in range(i, i + 250)
+                ],
+                NOW,
+            )
+            if wake.is_set():
+                wake.clear()
+                received.extend(index.drain())
+        self.assertGreaterEqual(len(received), 40000)
+        received.extend(index.drain())
+        self.assertEqual(len(received), 50000)
+        self.assertEqual(sum(x.added for x in received), 50000 * 8192)
+        self.assertEqual(index.gaps, 0)
+
     def test_first_seen_is_not_counted_as_growth(self):
         self.index.events([(windows.MODIFY, SAMPLE, 1, 5 * GB)], NOW)
         first = self.index.drain()[0]
